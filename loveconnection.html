@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoveConnect - Find Your Perfect Match</title>
+  <style>
+    :root{
+      --pink:#e91e63;
+      --hot:#ff4081;
+      --bg1:#ff9a9e;
+      --bg2:#fecfef;
+      --dark:#2f2f2f;
+      --card:#ffffff;
+      --shadow:0 14px 35px rgba(0,0,0,.12);
+      --radius:24px;
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    html{
+      scroll-behavior:smooth;
+    }
+
+    body{
+      min-height:100vh;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,.55), transparent 30%),
+        linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 52%, #fff4f8 100%);
+      color:#333;
+      overflow-x:hidden;
+    }
+
+    .bg-hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:0;
+    }
+
+    .heart{
+      position:absolute;
+      width:16px;
+      height:16px;
+      background:rgba(255,64,129,.22);
+      transform:rotate(45deg);
+      animation:floatUp linear infinite;
+    }
+
+    .heart::before,
+    .heart::after{
+      content:"";
+      position:absolute;
+      width:16px;
+      height:16px;
+      background:rgba(255,64,129,.22);
+      border-radius:50%;
+    }
+
+    .heart::before{ top:-8px; left:0; }
+    .heart::after{ left:-8px; top:0; }
+
+    @keyframes floatUp{
+      0%{ transform:translateY(0) rotate(45deg) scale(.8); opacity:0; }
+      10%{ opacity:.75; }
+      100%{ transform:translateY(-110vh) rotate(45deg) scale(1.1); opacity:0; }
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:rgba(255,255,255,.88);
+      backdrop-filter:blur(10px);
+      box-shadow:0 2px 14px rgba(0,0,0,.08);
+    }
+
+    nav{
+      max-width:1200px;
+      margin:0 auto;
+      padding:1rem 1.4rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:1rem;
+    }
+
+    .logo{
+      text-decoration:none;
+      font-size:1.9rem;
+      font-weight:800;
+      color:var(--pink);
+    }
+
+    .logo span{
+      color:var(--hot);
+    }
+
+    .nav-links{
+      list-style:none;
+      display:flex;
+      gap:1.3rem;
+      flex-wrap:wrap;
+    }
+
+    .nav-links a,
+    .nav-links button{
+      border:none;
+      background:none;
+      cursor:pointer;
+      color:#333;
+      text-decoration:none;
+      font-size:1rem;
+      font-weight:600;
+      transition:.25s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links button:hover{
+      color:var(--pink);
+    }
+
+    .hero{
+      position:relative;
+      z-index:1;
+      max-width:1200px;
+      margin:0 auto;
+      padding:4.5rem 1.4rem 2.5rem;
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:2rem;
+      align-items:center;
+    }
+
+    .hero-box{
+      background:rgba(255,255,255,.66);
+      border:1px solid rgba(255,255,255,.65);
+      border-radius:30px;
+      box-shadow:var(--shadow);
+      padding:2.2rem;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      background:#fff;
+      padding:.45rem .9rem;
+      border-radius:999px;
+      color:var(--pink);
+      font-weight:800;
+      margin-bottom:1rem;
+      box-shadow:0 8px 18px rgba(0,0,0,.06);
+    }
+
+    .hero h1{
+      font-size:clamp(2.4rem,5vw,4.2rem);
+      line-height:1.05;
+      color:var(--pink);
+      margin-bottom:1rem;
+    }
+
+    .hero p{
+      font-size:1.08rem;
+      line-height:1.8;
+      color:#555;
+      margin-bottom:1.5rem;
+    }
+
+    .hero-actions{
+      display:flex;
+      gap:1rem;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      text-decoration:none;
+      padding:1rem 1.4rem;
+      border-radius:999px;
+      font-weight:800;
+      transition:.25s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .btn-primary{
+      background:linear-gradient(45deg,var(--pink),var(--hot));
+      color:#fff;
+      box-shadow:0 10px 24px rgba(233,30,99,.25);
+    }
+
+    .btn-secondary{
+      background:#fff;
+      color:var(--pink);
+      box-shadow:0 10px 24px rgba(0,0,0,.08);
+    }
+
+    .btn:hover{
+      transform:translateY(-3px);
+    }
+
+    .showcase{
+      background:linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.75));
+      border-radius:30px;
+      box-shadow:var(--shadow);
+      padding:1.4rem;
+      min-height:420px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .showcase::before,
+    .showcase::after{
+      content:"";
+      position:absolute;
+      border-radius:50%;
+      pointer-events:none;
+    }
+
+    .showcase::before{
+      width:180px;
+      height:180px;
+      left:-50px;
+      top:-50px;
+      background:radial-gradient(circle, rgba(233,30,99,.18), transparent 70%);
+    }
+
+    .showcase::after{
+      width:220px;
+      height:220px;
+      right:-60px;
+      bottom:-60px;
+      background:radial-gradient(circle, rgba(255,64,129,.15), transparent 70%);
+    }
+
+    .floating-cards{
+      position:relative;
+      z-index:1;
+      display:grid;
+      gap:1rem;
+      margin-top:.2rem;
+    }
+
+    .mini-card{
+      background:#fff;
+      border-radius:22px;
+      padding:1rem;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      box-shadow:0 8px 18px rgba(0,0,0,.08);
+      animation:gentle 4s ease-in-out infinite;
+    }
+
+    .mini-card:nth-child(2){ animation-delay:.5s; }
+    .mini-card:nth-child(3){ animation-delay:1s; }
+
+    @keyframes gentle{
+      0%,100%{ transform:translateY(0); }
+      50%{ transform:translateY(-6px); }
+    }
+
+    .avatar{
+      width:62px;
+      height:62px;
+      border-radius:18px;
+      background:linear-gradient(135deg,var(--bg1),var(--hot));
+      display:grid;
+      place-items:center;
+      color:#fff;
+      font-size:2rem;
+      flex:0 0 auto;
+    }
+
+    .mini-card h3{
+      font-size:1.05rem;
+      margin-bottom:.2rem;
+    }
+
+    .mini-card p{
+      margin:0;
+      color:#666;
+      font-size:.95rem;
+    }
+
+    .section{
+      position:relative;
+      z-index:1;
+      max-width:1200px;
+      margin:0 auto;
+      padding:1.4rem;
+    }
+
+    .section-card{
+      background:rgba(255,255,255,.92);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:2rem;
+      margin-bottom:1.4rem;
+    }
+
+    .section-title{
+      text-align:center;
+      color:var(--pink);
+      font-size:2rem;
+      margin-bottom:1.2rem;
+    }
+
+    .grid{
+      display:grid;
+      gap:1.2rem;
+      grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    }
+
+    .feature{
+      background:linear-gradient(135deg,#fff5f8,#ffeef4);
+      border:1px solid rgba(233,30,99,.08);
+      border-radius:20px;
+      padding:1.4rem;
+      box-shadow:0 8px 18px rgba(0,0,0,.05);
+      transition:.25s ease;
+    }
+
+    .feature:hover{
+      transform:translateY(-6px);
+    }
+
+    .feature .icon{
+      font-size:2rem;
+      margin-bottom:.7rem;
+    }
+
+    .feature h3{
+      color:var(--pink);
+      margin-bottom:.5rem;
+    }
+
+    .feature p{
+      line-height:1.7;
+      color:#666;
+    }
+
+    .profile{
+      background:#fff;
+      border-radius:20px;
+      overflow:hidden;
+      border:1px solid rgba(233,30,99,.08);
+      box-shadow:0 8px 18px rgba(0,0,0,.08);
+      transition:.25s ease;
+    }
+
+    .profile:hover{
+      transform:translateY(-6px) scale(1.01);
+    }
+
+    .profile-top{
+      height:210px;
+      display:grid;
+      place-items:center;
+      font-size:4rem;
+      color:#fff;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    }
+
+    .profile-body{
+      padding:1.2rem;
+      text-align:center;
+    }
+
+    .profile-body h3{
+      margin-bottom:.35rem;
+      font-size:1.2rem;
+    }
+
+    .age{
+      color:var(--pink);
+      font-weight:800;
+    }
+
+    .meta{
+      color:#777;
+      font-size:.95rem;
+      margin-top:.35rem;
+    }
+
+    .policy-layout{
+      display:grid;
+      gap:1rem;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    }
+
+    .policy-card{
+      background:#fff;
+      border-radius:18px;
+      padding:1.25rem;
+      box-shadow:0 8px 18px rgba(0,0,0,.05);
+      border:1px solid rgba(233,30,99,.08);
+    }
+
+    .policy-card h3{
+      color:#b3124b;
+      margin-bottom:.6rem;
+    }
+
+    .policy-card p{
+      line-height:1.7;
+      color:#555;
+    }
+
+    .contact-box{
+      background:#fff0f6;
+      border:1px solid #ffd1e3;
+      border-radius:16px;
+      padding:1rem;
+      margin-top:1rem;
+      line-height:1.8;
+    }
+
+    .contact-box a{
+      color:var(--pink);
+      font-weight:800;
+      text-decoration:none;
+    }
+
+    .download{
+      text-align:center;
+      background:linear-gradient(135deg,var(--pink),var(--hot));
+      color:#fff;
+      border-radius:28px;
+      padding:3rem 1.5rem;
+      box-shadow:var(--shadow);
+    }
+
+    .download h2{
+      font-size:2.2rem;
+      margin-bottom:.7rem;
+    }
+
+    .download p{
+      margin-bottom:1.2rem;
+      opacity:.95;
+    }
+
+    footer{
+      position:relative;
+      z-index:1;
+      background:#2f2f2f;
+      color:#fff;
+      text-align:center;
+      padding:2rem 1rem;
+      margin-top:2rem;
+    }
+
+    footer a{
+      color:#ff7eb3;
+      text-decoration:none;
+      font-weight:700;
+    }
+
+    .modal{
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.6);
+      z-index:2000;
+      padding:20px;
+      overflow-y:auto;
+    }
+
+    .modal.show{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .modal-content{
+      width:min(100%,560px);
+      background:#fff;
+      border-radius:24px;
+      overflow:hidden;
+      box-shadow:0 25px 70px rgba(0,0,0,.3);
+      animation:pop .25s ease;
+    }
+
+    @keyframes pop{
+      from{ transform:scale(.88); opacity:0; }
+      to{ transform:scale(1); opacity:1; }
+    }
+
+    .modal-header{
+      background:linear-gradient(135deg,var(--pink),var(--hot));
+      color:#fff;
+      padding:1rem 1.2rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .close-btn{
+      border:none;
+      background:transparent;
+      color:#fff;
+      font-size:2rem;
+      cursor:pointer;
+      line-height:1;
+    }
+
+    .modal-body{
+      padding:1.3rem;
+    }
+
+    .form-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:1rem;
+    }
+
+    .form-group{
+      margin-bottom:1rem;
+    }
+
+    .form-group label{
+      display:block;
+      margin-bottom:.4rem;
+      font-weight:700;
+      color:#333;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea{
+      width:100%;
+      border:1px solid #ddd;
+      border-radius:12px;
+      padding:.9rem 1rem;
+      font-size:1rem;
+      outline:none;
+      transition:.25s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus{
+      border-color:var(--pink);
+      box-shadow:0 0 0 3px rgba(233,30,99,.12);
+    }
+
+    .consent{
+      display:flex;
+      gap:.7rem;
+      align-items:flex-start;
+      line-height:1.5;
+      color:#555;
+      font-size:.95rem;
+      margin-bottom:1rem;
+    }
+
+    .consent input{
+      margin-top:.2rem;
+      width:18px;
+      height:18px;
+      accent-color:var(--pink);
+    }
+
+    .consent a{
+      color:var(--pink);
+      text-decoration:none;
+      font-weight:800;
+    }
+
+    .submit-btn{
+      width:100%;
+      border:none;
+      border-radius:12px;
+      padding:1rem;
+      font-size:1.05rem;
+      font-weight:800;
+      color:#fff;
+      background:linear-gradient(45deg,var(--pink),var(--hot));
+      cursor:pointer;
+    }
+
+    .success{
+      display:none;
+      margin-top:1rem;
+      border-radius:12px;
+      background:#e8fff1;
+      color:#19703b;
+      padding:.95rem 1rem;
+      border:1px solid #b6edc8;
+      font-weight:700;
+    }
+
+    @media (max-width: 900px){
+      .hero{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 768px){
+      .nav-links{
+        display:none;
+      }
+      .form-row{
+        grid-template-columns:1fr;
+      }
+      .hero-box,
+      .section-card{
+        padding:1.2rem;
+      }
+      .section-title{
+        font-size:1.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-hearts" id="bgHearts"></div>
+
+  <header>
+    <nav>
+      <a href="#home" class="logo">Love<span>Connect</span></a>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#profiles">Profiles</a></li>
+        <li><button id="navPrivacy">Privacy Policy</button></li>
+        <li><button id="navTerms">Terms & Conditions</button></li>
+        <li><button id="navContact">Contact</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-box">
+        <div class="badge">✨ Match • Chat • Connect</div>
+        <h1>Find Your Perfect Match</h1>
+        <p>Welcome to LoveConnect. Explore profiles, open policy details only when needed, and create your account from a clean and modern layout.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btnStart">Start Dating Now</button>
+          <button class="btn btn-secondary" id="btnCreate">Create Free Account</button>
+        </div>
+      </div>
+
+      <div class="showcase">
+        <div class="floating-cards">
+          <div class="mini-card">
+            <div class="avatar">💖</div>
+            <div>
+              <h3>Smart Matching</h3>
+              <p>Find compatible people quickly and easily.</p>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="avatar">🔒</div>
+            <div>
+              <h3>Privacy First</h3>
+              <p>Policies open only when clicked, keeping the homepage clean.</p>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="avatar">💬</div>
+            <div>
+              <h3>Easy Communication</h3>
+              <p>Connect through a simple and attractive interface.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-card">
+        <h2 class="section-title">Why Choose LoveConnect?</h2>
+        <div class="grid">
+          <div class="feature">
+            <div class="icon">💕</div>
+            <h3>Smart Matching</h3>
+            <p>Matches are based on interests, location, and preferences.</p>
+          </div>
+          <div class="feature">
+            <div class="icon">🌍</div>
+            <h3>Local Matches</h3>
+            <p>Find people near you in Patna and across India.</p>
+          </div>
+          <div class="feature">
+            <div class="icon">✨</div>
+            <h3>Modern Graphics</h3>
+            <p>Animated cards, gradients, and floating hearts improve the look.</p>
+          </div>
+          <div class="feature">
+            <div class="icon">🔐</div>
+            <h3>Secure Design</h3>
+            <p>The layout keeps legal pages hidden until the user taps them.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="profiles">
+      <div class="section-card">
+        <h2 class="section-title">Featured Profiles</h2>
+        <div class="grid">
+          <div class="profile">
+            <div class="profile-top">👩</div>
+            <div class="profile-body">
+              <h3>Priya <span class="age">26</span></h3>
+              <p>Software Engineer</p>
+              <p class="meta">📍 Patna, Bihar</p>
+            </div>
+          </div>
+          <div class="profile">
+            <div class="profile-top">👨</div>
+            <div class="profile-body">
+              <h3>Rahul <span class="age">28</span></h3>
+              <p>Business Owner</p>
+              <p class="meta">📍 Patna, Bihar</p>
+            </div>
+          </div>
+          <div class="profile">
+            <div class="profile-top">👩</div>
+            <div class="profile-body">
+              <h3>Ananya <span class="age">24</span></h3>
+              <p>Doctor</p>
+              <p class="meta">📍 Patna, Bihar</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="download">
+        <h2>Create Your Account</h2>
+        <p>Tap the button below to open the registration form.</p>
+        <button class="btn btn-primary" id="btnCreateBottom">Create Free Account</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 LoveConnect. All rights reserved.</p>
+    <p>Made with ❤️ for singles in Patna and beyond</p>
+    <p>
+      <a href="#" id="footerPrivacy">Privacy Policy</a> |
+      <a href="#" id="footerTerms">Terms & Conditions</a> |
+      <a href="#" id="footerContact">Contact Us</a>
+    </p>
+  </footer>
+
+  <div class="modal" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="policyTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="policyTitle">Policy</h2>
+        <button class="close-btn" id="closePolicy" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="policyBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="signupModal" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="signupTitle">Create Free Account</h2>
+        <button class="close-btn" id="closeSignup" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="signupForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Name</label>
+              <input type="text" id="name" required />
+            </div>
+            <div class="form-group">
+              <label for="age">Age</label>
+              <input type="number" id="age" min="18" max="99" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" required>
+              <option value="">Select gender</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email ID</label>
+            <input type="email" id="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" required />
+          </div>
+
+          <div class="form-group">
+            <label for="address">Address</label>
+            <textarea id="address" rows="3" required></textarea>
+          </div>
+
+          <label class="consent">
+            <input type="checkbox" id="consent" required />
+            <span>I agree to the <a href="#" id="consentPrivacy">Privacy Policy</a> and <a href="#" id="consentTerms">Terms & Conditions</a>.</span>
+          </label>
+
+          <button type="submit" class="submit-btn">Submit Details</button>
+          <div class="success" id="successBox">Your form has been submitted successfully.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const policyModal = document.getElementById('policyModal');
+    const policyTitle = document.getElementById('policyTitle');
+    const policyBody = document.getElementById('policyBody');
+    const signupModal = document.getElementById('signupModal');
+    const successBox = document.getElementById('successBox');
+    const signupForm = document.getElementById('signupForm');
+    let lastFocus = null;
+
+    function openModal(modal){
+      lastFocus = document.activeElement;
+      modal.classList.add('show');
+    }
+
+    function closeModal(modal){
+      modal.classList.remove('show');
+      if(lastFocus) lastFocus.focus();
+    }
+
+    function openPolicy(type){
+      if(type === 'privacy'){
+        policyTitle.textContent = 'Privacy Policy';
+        policyBody.innerHTML = `
+          <div class="policy-layout">
+            <div class="policy-card">
+              <h3>Information We Collect</h3>
+              <p>Name, email, phone number, address, age, gender, and form details.</p>
+            </div>
+            <div class="policy-card">
+              <h3>How We Use It</h3>
+              <p>To create accounts, improve service, respond to support requests, and keep the platform safe.</p>
+            </div>
+            <div class="policy-card">
+              <h3>Sharing</h3>
+              <p>We do not sell personal information. Limited sharing may occur for security or legal reasons.</p>
+            </div>
+            <div class="policy-card">
+              <h3>Security</h3>
+              <p>We use reasonable safeguards, but no online system can be guaranteed fully secure.</p>
+            </div>
+          </div>
+        `;
+      } else if(type === 'terms'){
+        policyTitle.textContent = 'Terms and Conditions';
+        policyBody.innerHTML = `
+          <div class="policy-layout">
+            <div class="policy-card">
+              <h3>Acceptance</h3>
+              <p>Using this website means you agree to these terms and the privacy policy.</p>
+            </div>
+            <div class="policy-card">
+              <h3>User Rules</h3>
+              <p>Be honest, respectful, and do not misuse the platform for harmful activity.</p>
+            </div>
+            <div class="policy-card">
+              <h3>Account Responsibility</h3>
+              <p>You are responsible for your account accuracy and security.</p>
+            </div>
+            <div class="policy-card">
+              <h3>Service Changes</h3>
+              <p>We may update, improve, or change the site at any time.</p>
+            </div>
+          </div>
+        `;
+      } else if(type === 'contact'){
+        policyTitle.textContent = 'Contact Us';
+        policyBody.innerHTML = `
+          <div class="policy-card">
+            <h3>Contact Details</h3>
+            <div class="contact-box">
+              <p><strong>Contact Number:</strong> <a href="tel:00018366333">000-18366-333</a></p>
+              <p><strong>Email:</strong> support@loveconnect.example</p>
+              <p><strong>Address:</strong> Patna, Bihar, India</p>
+            </div>
+          </div>
+        `;
+      }
+      openModal(policyModal);
+    }
+
+    document.getElementById('navPrivacy').addEventListener('click', () => openPolicy('privacy'));
+    document.getElementById('navTerms').addEventListener('click', () => openPolicy('terms'));
+    document.getElementById('navContact').addEventListener('click', () => openPolicy('contact'));
+    document.getElementById('footerPrivacy').addEventListener('click', e => { e.preventDefault(); openPolicy('privacy'); });
+    document.getElementById('footerTerms').addEventListener('click', e => { e.preventDefault(); openPolicy('terms'); });
+    document.getElementById('footerContact').addEventListener('click', e => { e.preventDefault(); openPolicy('contact'); });
+    document.getElementById('consentPrivacy').addEventListener('click', e => { e.preventDefault(); openPolicy('privacy'); });
+    document.getElementById('consentTerms').addEventListener('click', e => { e.preventDefault(); openPolicy('terms'); });
+
+    document.getElementById('btnStart').addEventListener('click', () => openModal(signupModal));
+    document.getElementById('btnCreate').addEventListener('click', () => openModal(signupModal));
+    document.getElementById('btnCreateBottom').addEventListener('click', () => openModal(signupModal));
+
+    document.getElementById('closePolicy').addEventListener('click', () => closeModal(policyModal));
+    document.getElementById('closeSignup').addEventListener('click', () => closeModal(signupModal));
+
+    policyModal.addEventListener('click', e => { if(e.target === policyModal) closeModal(policyModal); });
+    signupModal.addEventListener('click', e => { if(e.target === signupModal) closeModal(signupModal); });
+
+    document.addEventListener('keydown', e => {
+      if(e.key === 'Escape'){
+        if(policyModal.classList.contains('show')) closeModal(policyModal);
+        if(signupModal.classList.contains('show')) closeModal(signupModal);
+      }
+    });
+
+    signupForm.addEventListener('submit', e => {
+      e.preventDefault();
+      successBox.style.display = 'block';
+      signupForm.reset();
+    });
+
+    const hearts = document.getElementById('bgHearts');
+    for(let i = 0; i < 24; i++){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.bottom = (-20 - Math.random() * 120) + 'px';
+      h.style.animationDuration = (6 + Math.random() * 7) + 's';
+      h.style.animationDelay = (-Math.random() * 10) + 's';
+      h.style.transform = `rotate(45deg) scale(${0.6 + Math.random() * 1})`;
+      hearts.appendChild(h);
+    }
+  </script>
+</body>
+</html>
